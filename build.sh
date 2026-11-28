@@ -1,6 +1,5 @@
 
 #!/bin/sh
-# Lumen - gera a ISO
 set -eu
 
 ALPINE_VER="${ALPINE_VER:-v3.22}"
@@ -22,7 +21,7 @@ if [ ! -d "$WORK" ]; then
   git clone --depth=1 https://gitlab.alpinelinux.org/alpine/aports.git "$WORK"
 fi
 
-echo ">> Preparando perfil Lumen"
+echo ">> Preparando Lumen"
 
 cp "$HERE/mkimg.lumen.sh" "$WORK/scripts/mkimg.lumen.sh"
 cp "$HERE/genapkovl-lumen.sh" "$WORK/scripts/genapkovl-lumen.sh"
@@ -31,19 +30,18 @@ chmod +x "$WORK/scripts/genapkovl-lumen.sh"
 rm -rf "$WORK/scripts/lumen-overlay"
 mkdir -p "$WORK/scripts/lumen-overlay"
 
-# Copia os arquivos principais do overlay
+# Copia o overlay completo
 cp -a "$HERE/overlay/." "$WORK/scripts/lumen-overlay/"
 
-# Inclui configurações do Sway e Waybar, se existirem
-if [ -d "$HERE/sway" ]; then
-  mkdir -p "$WORK/scripts/lumen-overlay/home/lumen/.config/sway"
-  cp -a "$HERE/sway/." "$WORK/scripts/lumen-overlay/home/lumen/.config/sway/"
-fi
+# Organiza Sway e Waybar na pasta de configuracao do usuario
+mkdir -p "$WORK/scripts/lumen-overlay/home/lumen/.config/sway"
+mkdir -p "$WORK/scripts/lumen-overlay/home/lumen/.config/waybar"
 
-if [ -d "$HERE/waybar" ]; then
-  mkdir -p "$WORK/scripts/lumen-overlay/home/lumen/.config/waybar"
-  cp -a "$HERE/waybar/." "$WORK/scripts/lumen-overlay/home/lumen/.config/waybar/"
-fi
+cp -a "$HERE/overlay/sway/." \
+  "$WORK/scripts/lumen-overlay/home/lumen/.config/sway/"
+
+cp -a "$HERE/overlay/waybar/." \
+  "$WORK/scripts/lumen-overlay/home/lumen/.config/waybar/"
 
 mkdir -p "$OUT"
 cd "$WORK/scripts"
