@@ -1,0 +1,43 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 30,
+    "spacing": 14,
+    "margin-top": 6,
+    "margin-left": 10,
+    "margin-right": 10,
+    "modules-left": ["sway/workspaces"],
+    "modules-center": ["clock"],
+    "modules-right": ["memory", "pulseaudio", "network", "battery"],
+
+    "sway/workspaces": {
+        "disable-scroll": true,
+        "format": "{icon}",
+        "format-icons": { "default": "○", "focused": "●", "urgent": "◉" }
+    },
+    "clock": {
+        "format": "{:%H:%M}",
+        "tooltip-format": "{:%A, %d de %B de %Y}"
+    },
+    "memory": {
+        "interval": 5,
+        "format": "{used:0.1f} GB",
+        "tooltip-format": "RAM: {used:0.2f} / {total:0.2f} GB"
+    },
+    "pulseaudio": {
+        "format": "vol {volume}%",
+        "format-muted": "mudo",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+    "network": {
+        "format-wifi": "{essid}",
+        "format-ethernet": "cabo",
+        "format-disconnected": "sem rede",
+        "on-click": "foot -e nmtui"
+    },
+    "battery": {
+        "states": { "warning": 25, "critical": 12 },
+        "format": "{capacity}%",
+        "format-charging": "+{capacity}%"
+    }
+}

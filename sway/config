@@ -1,0 +1,86 @@
+# ---------- Lumen: Sway ----------
+set $mod Mod4
+set $term foot
+set $menu wofi --show drun
+
+font pango:Inter 10
+
+# Visual: bordas finas, cantos limpos, espacamento generoso
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 10
+gaps outer 4
+smart_borders on
+#                       borda    fundo    texto    indicador filho
+client.focused          #8aa4ff  #14161b  #e6e8ee  #8aa4ff   #8aa4ff
+client.focused_inactive #2a2d36  #14161b  #9aa0ad  #2a2d36   #2a2d36
+client.unfocused        #1c1f26  #0e0f12  #6b7280  #1c1f26   #1c1f26
+
+output * bg #0e0f12 solid_color
+
+# Entrada (teclado ABNT2 como padrao; mude se precisar)
+input type:keyboard {
+    xkb_layout br
+    repeat_delay 250
+    repeat_rate 35
+}
+input type:touchpad {
+    tap enabled
+    natural_scroll enabled
+    dwt enabled
+}
+
+# Atalhos principais
+bindsym $mod+Return exec $term
+bindsym $mod+d exec $menu
+bindsym $mod+c exec foot -T Claude -e claude-lumen
+bindsym $mod+q kill
+bindsym $mod+f fullscreen
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+e exec swaynag -t warning -m 'Sair do Lumen?' -B 'Sair' 'swaymsg exit' -B 'Desligar' 'doas poweroff || sudo poweroff'
+
+# Foco / movimento
+bindsym $mod+Left  focus left
+bindsym $mod+Right focus right
+bindsym $mod+Up    focus up
+bindsym $mod+Down  focus down
+bindsym $mod+Shift+Left  move left
+bindsym $mod+Shift+Right move right
+bindsym $mod+Shift+Up    move up
+bindsym $mod+Shift+Down  move down
+bindsym $mod+h splith
+bindsym $mod+v splitv
+
+# Workspaces
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+
+# Captura de tela
+bindsym Print exec grim -g "$(slurp)" - | wl-copy
+
+# Audio / brilho
+bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+
+# Barra
+bar {
+    swaybar_command waybar
+}
+
+# Servicos de sessao (leves)
+exec pipewire
+exec pipewire-pulse
+exec wireplumber
+exec mako
+exec swayidle -w timeout 600 'swaylock -f -c 0e0f12' timeout 900 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'
+
+# Boas-vindas na primeira abertura
+exec foot -T "Bem-vindo ao Lumen" -e sh -c 'printf "\n  Lumen\n  ─────\n  Super+Enter  terminal\n  Super+D      lancador\n  Super+C      Claude\n  Super+Q      fechar janela\n  Super+Shift+E  sair\n\n  Wi-Fi: nmtui\n\n"; read _'
