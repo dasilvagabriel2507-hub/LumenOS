@@ -1,16 +1,18 @@
 
 #!/bin/sh -e
-# Gera o apkovl (configuracao embutida na ISO) a partir de ./overlay
+# Gera o apkovl da Lumen
 
 HOSTNAME="$1"
 [ -n "$HOSTNAME" ] || { echo "usage: $0 hostname"; exit 1; }
 
-SRC="$(cd "$(dirname "$0")" && pwd)/overlay"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+SRC="$HERE/lumen-overlay"
 
 cleanup() { rm -rf "$tmp"; }
+
 rc_add() {
-	mkdir -p "$tmp/etc/runlevels/$2"
-	ln -sf "/etc/init.d/$1" "$tmp/etc/runlevels/$2/$1"
+    mkdir -p "$tmp/etc/runlevels/$2"
+    ln -sf "/etc/init.d/$1" "$tmp/etc/runlevels/$2/$1"
 }
 
 tmp="$(mktemp -d)"
@@ -18,13 +20,21 @@ trap cleanup EXIT
 
 mkdir -p "$tmp/etc/apk"
 echo "$HOSTNAME" > "$tmp/etc/hostname"
-printf '%s\n' "main" "community" > /dev/null
+
 cat > "$tmp/etc/apk/world" <<EOF
 alpine-base
 EOF
 
 cp -a "$SRC"/. "$tmp"/
-chmod +x "$tmp"/etc/local.d/*.start "$tmp"/home/lumen/.local/bin/*
+
+# Ativa scripts de inicialização, se existirem
+if [ -d "$tmp/etc/local.d" ]; then
+    find "$tmp/etc/local.d" -type f -name '*.start' -exec chmod +x {} \;
+fi
+
+if [ -d "$tmp/home/lumen/.local/bin" ]; then
+    find "$tmp/home/lumen/.local/bin" -type f -exec chmod +x {} \;
+fi
 
 rc_add devfs sysinit
 rc_add dmesg sysinit
