@@ -1,10 +1,18 @@
+
 #!/bin/sh
-# Cria o usuario "lumen" (sem senha) no live boot e ajusta permissoes
+
+# Cria o usuario lumen
 if ! id lumen >/dev/null 2>&1; then
-	adduser -D -h /home/lumen -s /bin/ash lumen
-	passwd -d lumen >/dev/null 2>&1
-	for g in video audio input seat wheel netdev; do
-		addgroup lumen "$g" 2>/dev/null || true
-	done
+    adduser -D -h /home/lumen -s /bin/ash lumen
 fi
+
+# Adiciona aos grupos existentes
+for g in video audio input wheel netdev; do
+    if grep -q "^${g}:" /etc/group; then
+        addgroup lumen "$g" 2>/dev/null || true
+    fi
+done
+
+# Corrige as permissoes
+mkdir -p /home/lumen/.config
 chown -R lumen:lumen /home/lumen
