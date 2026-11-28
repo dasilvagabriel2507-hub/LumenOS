@@ -1,4 +1,5 @@
-# Lumen - login automatico no tty1, que inicia o Sway
+# Lumen - login automatico no tty1 e inicio do Sway
+
 ::sysinit:/sbin/openrc sysinit
 ::sysinit:/sbin/openrc boot
 ::wait:/sbin/openrc default
