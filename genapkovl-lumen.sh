@@ -1,10 +1,11 @@
+
 #!/bin/sh -e
-# Gera o apkovl (configuracao embutida na ISO) a partir de ./lumen-overlay
+# Gera o apkovl (configuracao embutida na ISO) a partir de ./overlay
 
 HOSTNAME="$1"
 [ -n "$HOSTNAME" ] || { echo "usage: $0 hostname"; exit 1; }
 
-SRC="$(cd "$(dirname "$0")" && pwd)/lumen-overlay"
+SRC="$(cd "$(dirname "$0")" && pwd)/overlay"
 
 cleanup() { rm -rf "$tmp"; }
 rc_add() {
@@ -17,16 +18,14 @@ trap cleanup EXIT
 
 mkdir -p "$tmp/etc/apk"
 echo "$HOSTNAME" > "$tmp/etc/hostname"
-printf '%s\n' "main" "community" > /dev/null   # repos sao tratados pelo mkimage
+printf '%s\n' "main" "community" > /dev/null
 cat > "$tmp/etc/apk/world" <<EOF
 alpine-base
 EOF
 
-# Arquivos do tema/desktop (inittab, home do usuario, scripts de boot...)
 cp -a "$SRC"/. "$tmp"/
 chmod +x "$tmp"/etc/local.d/*.start "$tmp"/home/lumen/.local/bin/*
 
-# Servicos
 rc_add devfs sysinit
 rc_add dmesg sysinit
 rc_add udev sysinit
