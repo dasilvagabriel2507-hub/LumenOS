@@ -1,0 +1,10 @@
+#!/bin/sh
+# Cria o usuario "lumen" (sem senha) no live boot e ajusta permissoes
+if ! id lumen >/dev/null 2>&1; then
+	adduser -D -h /home/lumen -s /bin/ash lumen
+	passwd -d lumen >/dev/null 2>&1
+	for g in video audio input seat wheel netdev; do
+		addgroup lumen "$g" 2>/dev/null || true
+	done
+fi
+chown -R lumen:lumen /home/lumen
