@@ -1,0 +1,24 @@
+name: Gerar ISO da Lumen
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerar ISO dentro do Alpine
+        run: |
+          mkdir -p out
+          docker run --rm --privileged \
+            -v "$PWD":/lumen -v "$PWD/out":/out \
+            -e ALPINE_VER=v3.22 \
+            alpine:3.22 sh /lumen/ci-build.sh
+
+      - name: Publicar ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumen-iso
+          path: out/*.iso
